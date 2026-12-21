@@ -5,6 +5,5 @@ pages_build_output_dir = "public"
 [[d1_databases]]
 binding = "DB"
 database_name = "hikkoshi"
-# `npx wrangler d1 create hikkoshi` で表示された database_id に置き換えてください
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "e84cb074-24d6-4ee0-b0e6-0c653d759bbf"
 migrations_dir = "migrations"
