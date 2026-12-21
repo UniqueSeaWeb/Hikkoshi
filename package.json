@@ -1,0 +1,15 @@
+{
+  "name": "hikkoshi",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler pages dev",
+    "db:migrate:local": "wrangler d1 migrations apply hikkoshi --local",
+    "db:migrate:remote": "wrangler d1 migrations apply hikkoshi --remote",
+    "lint:html": "html-validate public/index.html"
+  },
+  "devDependencies": {
+    "html-validate": "^11.30.0",
+    "wrangler": "^4.176.0"
+  }
+}

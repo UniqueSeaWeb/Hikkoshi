@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2f6f5e">
+  <meta name="description" content="引っ越しの手続きと費用を2人で管理するアプリ">
+  <title>Hikkoshi</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-yen" viewBox="0 0 24 24"><path d="M6 4l6 8 6-8M12 12v8M7 13h10M7 17h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7M18 14a6 6 0 0 1 4 6v1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <div class="layout">
+    <header class="app-header">
+      <div class="brand">
+        <p class="brand-name">Hikkoshi</p>
+        <p class="brand-sub">世田谷・赤羽 → 中野</p>
+      </div>
+      <ul class="countdown" id="countdown" aria-label="主要な日付までの残り日数"></ul>
+      <nav class="tabs" aria-label="画面切り替え">
+        <button type="button" class="tab" data-view="tasks" aria-current="page">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-list"/></svg>
+          <span>手続き</span>
+        </button>
+        <button type="button" class="tab" data-view="expenses">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-yen"/></svg>
+          <span>費用</span>
+        </button>
+      </nav>
+      <button type="button" class="ghost-button members-button" id="open-members">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-users"/></svg>
+        <span>メンバー</span>
+      </button>
+    </header>
+
+    <main class="content">
+      <p class="error-banner" id="error-banner" role="alert" hidden></p>
+
+      <section class="view" id="view-tasks" aria-labelledby="tasks-title">
+        <div class="view-head">
+          <h1 id="tasks-title">手続きチェックリスト</h1>
+          <div class="progress">
+            <p class="progress-text" id="task-progress-text">読み込み中…</p>
+            <progress id="task-progress" max="1" value="0" aria-labelledby="task-progress-text"></progress>
+          </div>
+        </div>
+        <div class="filters">
+          <label class="field-inline">
+            <span>担当</span>
+            <select id="task-filter-assignee"></select>
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="task-filter-hide-done" checked>
+            <span>完了を隠す</span>
+          </label>
+        </div>
+        <ul class="item-list" id="task-list"></ul>
+        <p class="empty" id="task-empty" hidden>表示する手続きはありません。</p>
+      </section>
+
+      <section class="view" id="view-expenses" aria-labelledby="expenses-title" hidden>
+        <div class="view-head">
+          <h1 id="expenses-title">費用</h1>
+        </div>
+        <div class="summary-card" aria-live="polite">
+          <p class="summary-label" id="unpaid-label">未払いの合計</p>
+          <p class="summary-amount" id="unpaid-total" aria-describedby="unpaid-label">¥0</p>
+          <dl class="summary-sub">
+            <div><dt>支払い済み</dt><dd id="paid-total">¥0</dd></div>
+            <div><dt>総額</dt><dd id="grand-total">¥0</dd></div>
+          </dl>
+          <table class="by-payer" id="by-payer">
+            <caption>人別の内訳</caption>
+            <thead>
+              <tr><th scope="col">誰が</th><th scope="col">未払い</th><th scope="col">支払い済み</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="filters">
+          <label class="field-inline">
+            <span>誰が</span>
+            <select id="expense-filter-payer"></select>
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="expense-filter-unpaid">
+            <span>未払いのみ</span>
+          </label>
+        </div>
+        <p class="filtered-total" id="filtered-total" hidden></p>
+        <ul class="item-list" id="expense-list"></ul>
+        <p class="empty" id="expense-empty" hidden>表示する費用はありません。</p>
+      </section>
+    </main>
+  </div>
+
+  <button type="button" class="fab" id="fab">
+    <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>
+    <span id="fab-label">手続きを追加</span>
+  </button>
+
+  <dialog id="task-dialog" class="sheet" aria-labelledby="task-dialog-title">
+    <form id="task-form" method="dialog" novalidate>
+      <div class="sheet-head">
+        <h1 id="task-dialog-title">手続きを追加</h1>
+        <button type="button" class="icon-button" data-close aria-label="閉じる">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg>
+        </button>
+      </div>
+      <p class="form-error" role="alert" data-error></p>
+      <label class="field">
+        <span>やること <em class="req">必須</em></span>
+        <input type="text" name="title" required maxlength="200" autocomplete="off" autofocus>
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>担当</span>
+          <select name="assignee_id" data-members data-allow-empty="未定"></select>
+        </label>
+        <label class="field">
+          <span>期限</span>
+          <input name="due_date" type="date">
+        </label>
+      </div>
+      <label class="field">
+        <span>カテゴリ</span>
+        <input type="text" name="category" list="task-categories" maxlength="50" autocomplete="off">
+      </label>
+      <datalist id="task-categories">
+        <option value="役所"></option>
+        <option value="警察"></option>
+        <option value="郵便"></option>
+        <option value="ライフライン"></option>
+        <option value="通信"></option>
+        <option value="お金"></option>
+        <option value="勤務先"></option>
+        <option value="通販など"></option>
+        <option value="退去"></option>
+        <option value="新居"></option>
+      </datalist>
+      <label class="check">
+        <input name="after_marriage" type="checkbox">
+        <span>入籍後にまとめて行う（住所と氏名を1回で変更）</span>
+      </label>
+      <label class="check">
+        <input name="done" type="checkbox">
+        <span>完了した</span>
+      </label>
+      <label class="field">
+        <span>メモ（必要なもの・手順など）</span>
+        <textarea name="memo" rows="3" maxlength="2000"></textarea>
+      </label>
+      <label class="field">
+        <span>関連URL</span>
+        <input name="url" type="url" inputmode="url" maxlength="500" placeholder="https://" autocomplete="off">
+      </label>
+      <div class="sheet-actions">
+        <button type="button" class="danger-button" data-delete>削除</button>
+        <button type="submit" class="primary-button">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="expense-dialog" class="sheet" aria-labelledby="expense-dialog-title">
+    <form id="expense-form" method="dialog" novalidate>
+      <div class="sheet-head">
+        <h1 id="expense-dialog-title">費用を追加</h1>
+        <button type="button" class="icon-button" data-close aria-label="閉じる">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg>
+        </button>
+      </div>
+      <p class="form-error" role="alert" data-error></p>
+      <label class="field">
+        <span>何に <em class="req">必須</em></span>
+        <input type="text" name="item" required maxlength="200" autocomplete="off" autofocus>
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>誰が <em class="req">必須</em></span>
+          <select name="payer_id" required data-members></select>
+        </label>
+        <label class="field">
+          <span>いくら（円） <em class="req">必須</em></span>
+          <input type="text" name="amount" required inputmode="numeric" pattern="-?[0-9,]+" autocomplete="off" aria-describedby="amount-hint">
+        </label>
+      </div>
+      <p class="hint" id="amount-hint">敷金の返金などはマイナスで入力します。</p>
+      <div class="field-row">
+        <label class="field">
+          <span>カテゴリ</span>
+          <input type="text" name="category" list="expense-categories" maxlength="50" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>日付（支払日・予定日）</span>
+          <input name="date" type="date">
+        </label>
+      </div>
+      <datalist id="expense-categories">
+        <option value="新居の初期費用"></option>
+        <option value="二重家賃"></option>
+        <option value="引っ越し業者"></option>
+        <option value="不用品処分"></option>
+        <option value="家具・家電"></option>
+        <option value="日用品"></option>
+        <option value="通信・工事費"></option>
+        <option value="退去費用"></option>
+        <option value="入籍関連"></option>
+      </datalist>
+      <label class="check">
+        <input name="paid" type="checkbox">
+        <span>支払い済み</span>
+      </label>
+      <label class="field">
+        <span>メモ</span>
+        <textarea name="memo" rows="3" maxlength="2000"></textarea>
+      </label>
+      <div class="sheet-actions">
+        <button type="button" class="danger-button" data-delete>削除</button>
+        <button type="submit" class="primary-button">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="members-dialog" class="sheet" aria-labelledby="members-dialog-title">
+    <div class="sheet-head">
+      <h1 id="members-dialog-title">メンバー</h1>
+      <button type="button" class="icon-button" data-close aria-label="閉じる">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <p class="hint">「担当」と「誰が」の選択肢です。手続きや費用で使われているメンバーは削除できません。</p>
+    <p class="form-error" role="alert" data-error></p>
+    <ul class="member-list" id="member-list"></ul>
+    <form id="member-add-form" class="member-add" novalidate>
+      <label class="field">
+        <span>メンバーを追加</span>
+        <input type="text" name="name" required maxlength="30" autocomplete="off" placeholder="例：自分の祖父母">
+      </label>
+      <button type="submit" class="primary-button">追加</button>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <form method="dialog">
+      <h1 id="confirm-title">削除しますか？</h1>
+      <p id="confirm-message"></p>
+      <div class="confirm-actions">
+        <button type="submit" value="cancel" class="ghost-button" autofocus>キャンセル</button>
+        <button type="submit" value="ok" class="danger-button">削除する</button>
+      </div>
+    </form>
+  </dialog>
+
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+</body>
+</html>

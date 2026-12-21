@@ -1,0 +1,10 @@
+name = "hikkoshi"
+compatibility_date = "2025-06-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hikkoshi"
+# `npx wrangler d1 create hikkoshi` で表示された database_id に置き換えてください
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
