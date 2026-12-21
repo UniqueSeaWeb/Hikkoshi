@@ -136,7 +136,7 @@
 GitHub（フロントエンドのソース）
    │ push すると自動でデプロイ
    ▼
-Cloudflare Pages（画面の配信） + Pages Functions（API）
+Cloudflare Workers（画面の配信 + API）
    │
    ▼
 Cloudflare D1（SQLite：チェックリストと費用データ）
@@ -144,12 +144,12 @@ Cloudflare D1（SQLite：チェックリストと費用データ）
 Cloudflare Access（ログイン：2 人のメールアドレスだけ許可）
 ```
 
-- **フロントエンド**：GitHub のこのリポジトリで管理し、Cloudflare Pages と連携して自動デプロイします。PWA にして、スマホのホーム画面へ追加できるようにします。
-- **API**：Pages Functions（Workers）で `/api/tasks` と `/api/expenses` の CRUD を提供します。
+- **フロントエンド**：GitHub のこのリポジトリで管理し、Cloudflare Workers と連携して自動デプロイします。PWA にして、スマホのホーム画面へ追加できるようにします。
+- **API**：Worker（`src/worker.js`）で `/api/tasks` と `/api/expenses` の CRUD を提供します。
 - **データ**：Cloudflare D1 に保存します。集計（未払いの合計など）は SQL で行えます。
 - **認証**：Cloudflare Access（無料枠）で、2 人のメールアドレスにワンタイムコードでログインする方式にします。ログイン機能を自作しなくて済み、他人には見えません。
 
-> フロントエンドを GitHub Pages で配信し、API だけ Workers に置く構成も可能です。ただしその場合は CORS と認証の扱いが増えるため、Cloudflare Pages に寄せるほうが簡単です。
+> フロントエンドを GitHub Pages で配信し、API だけ Workers に置く構成も可能です。ただしその場合は CORS と認証の扱いが増えるため、1 つの Worker にまとめるほうが簡単です。
 
 ### 4-1. データ構造（D1）
 
